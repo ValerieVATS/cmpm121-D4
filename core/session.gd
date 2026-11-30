@@ -6,6 +6,7 @@ extends RefCounted
 
 signal ate(score: int)
 signal crashed(score: int)
+signal started_game
 
 var board: Board
 var dragon: Dragon
@@ -26,7 +27,9 @@ func _init(grid_size: Vector2i, seed := 121, custom_board: Board = null) -> void
 func turn(direction: Vector2i) -> void:
 	if over:
 		return
-	started = true
+	if not started:
+		started = true
+		started_game.emit()
 	dragon.turn(direction)
 
 

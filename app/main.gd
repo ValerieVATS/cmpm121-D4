@@ -22,6 +22,9 @@ var food_view := MeshInstance3D.new()
 var camera := Camera3D.new()
 var score_label := Label.new()
 var message_label := Label.new()
+var eat_player := AudioStreamPlayer.new()
+var crash_player := AudioStreamPlayer.new()
+var start_player := AudioStreamPlayer.new()
 var _clock := 0.0
 
 
@@ -38,6 +41,16 @@ func _load_level_paths() -> void:
 		push_error("No level files found in res://levels/")
 
 
+func _setup_audio() -> void:
+	add_child(eat_player)
+	add_child(crash_player)
+	add_child(start_player)
+
+	eat_player.stream = load("res://sfx/eat.wav")
+	crash_player.stream = load("res://sfx/crash.wav")
+	start_player.stream = load("res://sfx/start.wav")
+
+
 func _ready() -> void:
 	_load_level_paths()
 	session = _new_session()
@@ -46,6 +59,7 @@ func _ready() -> void:
 	add_child(food_view)
 	food_view.mesh = meshes["berry"]
 	_setup_hud()
+	_setup_audio()
 	_connect_session()
 	_draw_dragon()
 	_draw_food()
@@ -112,6 +126,7 @@ func _process(delta: float) -> void:
 
 
 func _connect_session() -> void:
+	session.started_game.connect(_on_started_game)
 	session.ate.connect(_on_ate)
 	session.crashed.connect(_on_crashed)
 
@@ -139,12 +154,18 @@ func _update_hud() -> void:
 		message_label.text = "Press an arrow key to begin."
 
 
+func _on_started_game() -> void:
+	start_player.play()
+
+
 func _on_ate(_score: int) -> void:
+	eat_player.play()
 	_update_hud()
 	_draw_food()
 
 
 func _on_crashed(_score: int) -> void:
+	crash_player.play()
 	_update_hud()
 
 

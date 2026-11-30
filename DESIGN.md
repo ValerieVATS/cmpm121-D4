@@ -13,7 +13,7 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
 | Levels in text files | Language | The game loads at least three playable levels from text files. Pressing N switches between levels. Adding another level does not require changing game code. |
-| Sound as code | Content | The game generates sound through code and plays it in response to an in-game event. |
+| Sound as code | Content | A Python script generates three sound effects as WAV files. The game plays them when the Core emits started_game, ate, and crashed signals. |
 
 ## Words we use
 
@@ -30,7 +30,9 @@ Each word your project uses, what it means, and where it lives in code.
 | score | number of berries eaten in this run | `Session.score`, shown by `app/main.gd` |
 | started | the first arrow key has been pressed; ticks now advance the snake | `Session.started` |
 | crash | the head would enter a wall or an occupied body cell | `Session.tick()`, reported by `crashed` |
-| signal | an event from the rules that the adapter listens to | `Session.ate`, `Session.crashed` |
+| signal | an event from the rules that the adapter listens to | `Session.started_game`, `Session.ate`, `Session.crashed` |
+| sound effect | a generated audio clip played in response to a game event | `tools/build_sfx.py`, files in `sfx/` |
+| audio player | a Godot node that plays a generated sound effect | `eat_player`, `crash_player`, `start_player` in `app/main.gd` |
 | level | a playable garden layout loaded from a text file | `Level` in `core/level.gd`, files in `levels/` |
 
 ## Where things live
@@ -40,6 +42,12 @@ parsing without depending on scene nodes. `levels/` contains the text files that
 define playable garden layouts. `app/` owns input, the clock, the camera, meshes,
 and HUD: arrow keys call `Session.turn()`, N switches levels, each clock tick calls
 `Session.tick()`, and its `ate` / `crashed` signals update the display.
+
+The `tools/build_sfx.py` script generates three WAV sound effects in `sfx/`.
+The import task runs this script before Godot imports the project, so the sounds
+are available during development and builds. `app/main.gd` connects the Core
+signals `started_game`, `ate`, and `crashed` to audio players that play the
+start, eat, and crash sounds respectively.
 
 ## Adding a tile kind
 
@@ -58,6 +66,11 @@ This makes it possible to add or change levels without editing the game code.
 The Session keeps game rules separate from the Godot scene and rendering code.
 This makes the rules easier to test independently and keeps the app layer focused
 on input, visuals, and presentation.
+
+The sound system also follows the separation between game rules and presentation.
+The Session emits signals when important events happen, while `app/main.gd`
+responds by playing the matching audio. This keeps audio playback out of the
+core game rules.
 
 ## One idea we carried over
 
