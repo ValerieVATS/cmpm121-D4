@@ -2,6 +2,8 @@
 
 **Play the game:** [Garden Snake](https://valerievats.github.io/cmpm121-D4/)
 
+![Garden Snake gameplay](screenshots/screenshot.png)
+
 A small 3D snake game built with Godot and Blender. Move around a garden, collect berries, grow longer, and avoid walls and your own body.
 
 ## How to Play
