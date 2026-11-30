@@ -51,3 +51,10 @@ deno task dev
 - `tools/` — Art and sound generation scripts
 - `tests/` — Automated tests
 - `DESIGN.md` — Design decisions and project terminology
+
+## Adding a Tile Kind
+
+To add a new tile, define it in `core/board.gd`,
+map a character to it in `core/level.gd`,
+create and register its model in `tools/build_art.py`,
+and add tests. See [DESIGN.md](DESIGN.md) for an example.
