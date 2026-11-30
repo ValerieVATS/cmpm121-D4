@@ -16,8 +16,8 @@ var over := false
 var rng := RandomNumberGenerator.new()
 
 
-func _init(grid_size: Vector2i, seed := 121) -> void:
-	board = Board.bordered(grid_size)
+func _init(grid_size: Vector2i, seed := 121, custom_board: Board = null) -> void:
+	board = custom_board if custom_board != null else Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
 	rng.seed = seed
 	_spawn_food()

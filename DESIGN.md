@@ -1,8 +1,5 @@
 # Design
 
-Fill this in as you go. Your partner, future teammates, and the review bot read it
-to learn where your project is headed. Replace each _italic prompt_.
-
 ## Target
 
 A little garden snake collects berries in a grassy field. Each berry adds one body
@@ -15,13 +12,12 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
-| _item_ | _group_ | _what you will be able to show_ |
-| _item_ | _group_ | _what you will be able to show_ |
+| Levels in text files | Language | The game loads at least three playable levels from text files. Pressing N switches between levels. Adding another level does not require changing game code. |
+| Sound as code | Content | The game generates sound through code and plays it in response to an in-game event. |
 
 ## Words we use
 
-Each word your project uses, what it means, and where it lives in code. A few are
-already here from the starter; keep them accurate as you change things.
+Each word your project uses, what it means, and where it lives in code.
 
 | Word | Meaning | In code |
 | --- | --- | --- |
@@ -35,40 +31,53 @@ already here from the starter; keep them accurate as you change things.
 | started | the first arrow key has been pressed; ticks now advance the snake | `Session.started` |
 | crash | the head would enter a wall or an occupied body cell | `Session.tick()`, reported by `crashed` |
 | signal | an event from the rules that the adapter listens to | `Session.ate`, `Session.crashed` |
+| level | a playable garden layout loaded from a text file | `Level` in `core/level.gd`, files in `levels/` |
 
 ## Where things live
 
-`core/` owns grid movement, food placement, growth, collisions, and score without
-depending on scene nodes. `app/` owns input, the clock, the camera, meshes, and HUD:
-arrow keys call `Session.turn()`, each clock tick calls `Session.tick()`, and its
-`ate` / `crashed` signals update the display.
+`core/` owns grid movement, food placement, growth, collisions, score, and level
+parsing without depending on scene nodes. `levels/` contains the text files that
+define playable garden layouts. `app/` owns input, the clock, the camera, meshes,
+and HUD: arrow keys call `Session.turn()`, N switches levels, each clock tick calls
+`Session.tick()`, and its `ate` / `crashed` signals update the display.
 
 ## Adding a tile kind
 
-_The steps a teammate would follow, naming your actual files._
+To add a new tile kind, first define the new kind in the board's tile definitions.
+Then update the level parser in `core/level.gd` so the level text format can recognize
+the new character. Add the corresponding tile mesh to the art kit in
+`tools/build_art.py`, and update the stage rendering code if needed. Finally, add
+tests to verify that the new tile kind is parsed and displayed correctly.
 
 ## Patterns, and what they bought us
 
-_Each pattern you used on purpose, where it is, and what it made easier (or harder).
-Where a SOLID principle explains why it helped (for example, open/closed: a new tile
-kind or powerup is added, not edited in), say which one._
+The level parser separates level data from game logic. The text files in `levels/`
+describe the garden layout, while `core/level.gd` converts that text into a Board.
+This makes it possible to add or change levels without editing the game code.
+
+The Session keeps game rules separate from the Godot scene and rendering code.
+This makes the rules easier to test independently and keeps the app layer focused
+on input, visuals, and presentation.
 
 ## One idea we carried over
 
-_Pick one idea you used earlier this quarter in TypeScript (for example a Command queue,
-a core kept apart from the framework, data-driven content, or a boundary gate) and
-describe its transfer at three levels:_
+We carried over the idea of data-driven content from our earlier TypeScript work.
 
-- _**The problem:** what goes wrong without it, in any engine or language._
-- _**The practice:** what we do about it, the same here as in our TypeScript Demos._
-- _**The mechanism:** how Godot, GDScript, or Blender does it, and what changed from
-  TypeScript (what got easier, what got harder, what we had to give up)._
+- **The problem:** Hard-coding every level in the game makes adding or changing
+  levels require code changes. This also makes level design harder to maintain.
+- **The practice:** We keep level layouts as separate text files and use a parser
+  to turn them into game data. The game discovers the available level files and
+  loads them without needing a new code change for each level.
+- **The mechanism:** Godot uses `DirAccess` to discover files in `levels/`, and
+  `core/level.gd` parses their characters into a `Board`. Compared with TypeScript,
+  the same data-driven idea is used, but the implementation uses Godot's file
+  access and GDScript instead of the browser or Deno file APIs.
 
 ## Sources we relied on
 
-Claims about how Godot or Blender behaves, checked against the documentation for the
-versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on one.
+Claims about how Godot or Blender behaves, checked against the documentation for
+the versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on one.
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
+| Godot can discover files in a directory at runtime | [DirAccess documentation](https://docs.godotengine.org/en/stable/classes/class_diraccess.html) | Used `DirAccess.get_files_at()` to discover level text files |

@@ -12,7 +12,10 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(GRID)
+var session: Session
+var stage_view: Stage
+var current_level := 0
+var level_paths: Array[String] = []
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var food_view := MeshInstance3D.new()
@@ -22,7 +25,22 @@ var message_label := Label.new()
 var _clock := 0.0
 
 
+func _load_level_paths() -> void:
+	level_paths.clear()
+	var files := DirAccess.get_files_at("res://levels")
+	files.sort()
+
+	for file_name in files:
+		if file_name.get_extension().to_lower() == "txt":
+			level_paths.append("res://levels/" + file_name)
+
+	if level_paths.is_empty():
+		push_error("No level files found in res://levels/")
+
+
 func _ready() -> void:
+	_load_level_paths()
+	session = _new_session()
 	meshes = Stage.load_kit()
 	_build_stage()
 	add_child(food_view)
@@ -34,21 +52,53 @@ func _ready() -> void:
 	_update_hud()
 
 
+func _new_session() -> Session:
+	if level_paths.is_empty():
+		return Session.new(GRID)
+
+	var path := level_paths[current_level]
+	var source := FileAccess.get_file_as_string(path)
+	var custom_board := Level.parse(source)
+	return Session.new(GRID, 121, custom_board)
+
+
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and session.over:
-		if event.keycode == KEY_R or event.keycode == KEY_SPACE:
-			session = Session.new(GRID)
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_N:
+			_advance_level()
+			return
+
+		if session.over and (event.keycode == KEY_R or event.keycode == KEY_SPACE):
+			session = _new_session()
 			_clock = 0.0
 			_connect_session()
 			_draw_dragon()
 			_draw_food()
 			_update_hud()
 			return
+
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			session.turn(DIRECTIONS[action])
 			_update_hud()
+
+
+func _advance_level() -> void:
+	if level_paths.is_empty():
+		return
+
+	current_level = (current_level + 1) % level_paths.size()
+	session = _new_session()
+	_clock = 0.0
+
+	_build_stage()
+	_connect_session()
+	_draw_dragon()
+	_draw_food()
+	_update_hud()
 
 
 func _process(delta: float) -> void:
@@ -106,9 +156,17 @@ func _draw_food() -> void:
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
 func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
-	add_child(camera)
+	if is_instance_valid(stage_view):
+		stage_view.queue_free()
+
+	stage_view = Stage.new(session.board.tiles, meshes)
+	add_child(stage_view)
+
+	if not is_instance_valid(camera) or camera.get_parent() == null:
+		add_child(camera)
+
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+	camera.look_at(camera.position - CAMERA_OFFSET)
 
 
 ## Ease toward the head each frame, so the camera glides while the dragon steps.
