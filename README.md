@@ -1,17 +1,18 @@
-# Garden Snake
+# Garden Dachshund
 
-**Play the game:** [Garden Snake](https://valerievats.github.io/cmpm121-D4/)
+**Play the game:** [Garden Dachshund](https://valerievats.github.io/cmpm121-D4/)
 
-![Garden Snake gameplay](screenshots/screenshot.png)
+![Garden Dachshund gameplay](screenshots/screenshot.png)
 
-A small 3D snake game built with Godot and Blender. Move around a garden, collect berries, grow longer, and avoid walls and your own body.
+A playful, stretchy 3D dachshund built with Godot and Blender. Fetch bones in a garden, grow one body segment per bone, and avoid walls and your own long body.
 
 ## How to Play
 
 - Use the arrow keys to move.
-- Collect berries to grow and increase your score.
+- Collect bones to grow and increase your score.
 - Avoid walls and your own body.
 - Press `N` to switch between levels.
+- After a crash, press `R` or `Space` to restart.
 
 ## Features
 

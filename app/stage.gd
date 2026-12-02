@@ -1,4 +1,4 @@
-## The world around the dragon: sky, sun, and the board's tiles. Built once and never
+## The world around the dachshund: sky, sun, and the board's tiles. Built once and never
 ## changed during play, so each kind of tile is one MultiMesh (Flyweight made visible:
 ## one mesh uploaded once, drawn at a thousand transforms in one call).
 class_name Stage
@@ -11,7 +11,7 @@ const EARTH := Color("3a2f2a")  # warm dark ground beyond the board
 var rng := RandomNumberGenerator.new()  # seeded, so the stage looks the same every load
 
 
-## art/dragon_kit.glb holds one object per piece: the dragon's head, straight, turn,
+## art/dragon_kit.glb holds one object per piece: the dachshund's head, straight, turn,
 ## and tail, plus one per tile kind in Board.TILES. Returns piece name -> Mesh. Only
 ## the meshes matter: where build_art.py placed each object (spread out, so the .glb
 ## previews well in a model viewer) is ignored.
@@ -78,7 +78,7 @@ func _world() -> WorldEnvironment:
 	environment.glow_bloom = 0.03
 	environment.adjustment_enabled = true  # AgX mutes greens a little; win them back
 	environment.adjustment_saturation = 1.2
-	environment.ssao_enabled = true  # dark creases where the dragon meets the floor
+	environment.ssao_enabled = true  # dark creases where the dachshund meets the floor
 	# Depth fog fades the far floor to the horizon color, hiding the edge of the world.
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_DEPTH

@@ -21,6 +21,7 @@ var segments: Array[MeshInstance3D] = []
 var food_view := MeshInstance3D.new()
 var camera := Camera3D.new()
 var score_label := Label.new()
+var level_label := Label.new()
 var message_label := Label.new()
 var eat_player := AudioStreamPlayer.new()
 var crash_player := AudioStreamPlayer.new()
@@ -57,7 +58,7 @@ func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
 	add_child(food_view)
-	food_view.mesh = meshes["berry"]
+	food_view.mesh = meshes["bone"]
 	_setup_hud()
 	_setup_audio()
 	_connect_session()
@@ -134,22 +135,26 @@ func _connect_session() -> void:
 func _setup_hud() -> void:
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	for label in [score_label, message_label]:
+	for label in [score_label, level_label, message_label]:
 		label.add_theme_font_size_override("font_size", 24)
 		label.add_theme_color_override("font_color", Color.WHITE)
 		label.add_theme_color_override("font_outline_color", Color.BLACK)
 		label.add_theme_constant_override("outline_size", 5)
 		hud.add_child(label)
 	score_label.position = Vector2(18, 14)
-	message_label.position = Vector2(18, 46)
+	level_label.position = Vector2(18, 46)
+	message_label.position = Vector2(18, 78)
 
 
 func _update_hud() -> void:
-	score_label.text = "Berries: %d" % session.score
+	score_label.text = "Bones: %d" % session.score
+	level_label.text = (
+		"Level: %d/%d Press N to next" % [current_level + 1, maxi(1, level_paths.size())]
+	)
 	if session.over:
 		message_label.text = "Game over! Score: %d  -  R or Space to restart" % session.score
 	elif session.started:
-		message_label.text = "Collect berries. Avoid walls and your body."
+		message_label.text = "Fetch bones! Avoid walls and your own long body."
 	else:
 		message_label.text = "Press an arrow key to begin."
 

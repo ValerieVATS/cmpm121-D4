@@ -1,5 +1,5 @@
 ## deno task kit: see the kit as the game will, under the game's own lighting.
-## A sample dragon shows how the pieces join through turns; in front of the board,
+## A sample dachshund shows how the pieces join through turns; in front of the board,
 ## every piece in the kit stands in a row with its name.
 extends Node3D
 

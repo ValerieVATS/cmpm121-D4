@@ -23,7 +23,7 @@ func _run_tests() -> void:
 			if not method.name.begins_with("test_"):
 				continue
 			var suite = script.new()
-			suite.call(method.name)
+			await suite.call(method.name)
 			if suite.failures.is_empty():
 				passed += 1
 				print("  ok   %s :: %s" % [file, method.name])
@@ -31,4 +31,7 @@ func _run_tests() -> void:
 				failed += 1
 				print("  FAIL %s :: %s: %s" % [file, method.name, ", ".join(suite.failures)])
 	print("%d passed, %d failed" % [passed, failed])
+	# Allow scenes and old level stages queued by scene tests to release their RIDs.
+	await process_frame
+	await process_frame
 	quit(1 if failed > 0 or passed == 0 else 0)

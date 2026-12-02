@@ -3,7 +3,7 @@
 # requires-python = "==3.13.*"
 # dependencies = []
 # ///
-"""Generate procedural sound effects for the garden snake game."""
+"""Generate procedural sound effects for the stretchy dachshund game."""
 
 import math
 import struct
@@ -77,7 +77,7 @@ def write_wav(filename: str, samples: list[float]) -> None:
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Eating a berry: two bright ascending notes.
+    # Fetching a bone: two bright ascending notes.
     write_wav(
         "eat.wav",
         make_sequence([

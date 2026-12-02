@@ -89,15 +89,16 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#2f9e5b", metallic=0.2, roughness=0.45),
-        "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
-        "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
-        "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
+        "c": pbr_material("Dachshund coat", "#b67a43", roughness=0.68),
+        "d": pbr_material("Floppy ears and spots", "#663b2a", roughness=0.8),
+        "p": pbr_material("Pink collar", "#e35e85", roughness=0.45),
+        "e": pbr_material("Eyes", "#231c1b", roughness=0.2),
+        "n": pbr_material("Nose", "#291b20", roughness=0.23),
+        "m": pbr_material("Muzzle", "#f4dda2", roughness=0.7),
         "s": pbr_material("Stone", "#9e9883", roughness=0.85),
         "t": pbr_material("Moss", "#6f8558", roughness=0.9),
         "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
-        "b": pbr_material("Berry", "#cf275e", roughness=0.35),
-        "l": pbr_material("Berry leaf", "#65b33b", roughness=0.8),
+        "i": pbr_material("Ivory bone", "#f2e7c8", roughness=0.58),
     })
 
 
@@ -126,53 +127,65 @@ def voxels(bm, layers, below_ground=0):
 
 
 def build_head(bm):
+    # A long muzzle and drooping ears face +Y; the collar joins the back edge.
     voxels(bm, ["""
-        .##.
-        ####
-        ####
-        .##.
+        .mm.
+        cccc
+        cccc
+        .cc.
+        """, """
+        .nn.
+        deed
+        dccd
+        .pp.
         """, """
         ....
-        e##e
-        .##.
-        .##.
-        """, """
-        ....
-        ....
-        *..*
+        d..d
+        d..d
         ....
         """])
 
 
 def build_straight(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        .##.
-        .##.
+        .cc.
+        .cc.
+        .cc.
+        .cc.
         """, """
-        ....
-        .*..
-        ....
-        .*..
+        .cc.
+        .dd.
+        .cc.
+        .dc.
         """])
 
 
 def build_turn(bm):
+    # Center back joins the tail, center right joins the head; both are two voxels wide.
     voxels(bm, ["""
         ....
-        .###
-        .###
-        .##.
+        ..cc
+        .ccc
+        .cc.
+        """, """
+        ....
+        ..dd
+        .dcc
+        .cc.
         """])
 
 
 def build_tail(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        ..#.
-        ..o.
+        .cc.
+        .cc.
+        .dd.
+        ..d.
+        """, """
+        .dd.
+        .cc.
+        ..d.
+        ....
         """])
 
 
@@ -194,26 +207,22 @@ def build_wall(bm):
         """] * 3)
 
 
-def build_berry(bm):
+def build_bone(bm):
+    # Two rounded ends with a narrower shaft, centered inside a single cell.
     voxels(bm, ["""
-        .bb.
-        bbbb
-        bbbb
-        .bb.
+        i..i
+        iiii
+        iiii
+        i..i
         """, """
-        .bb.
-        bbbb
-        bbbb
-        .bb.
-        """, """
-        ....
-        .ll.
-        .ll.
-        ....
+        i..i
+        iiii
+        iiii
+        i..i
         """])
 
 
-PIECES = {  # the dragon kit; the game finds each mesh by these names
+PIECES = {  # the dachshund kit; the game finds each mesh by these names
     "head": build_head,
     "straight": build_straight,
     "turn": build_turn,
@@ -222,7 +231,7 @@ PIECES = {  # the dragon kit; the game finds each mesh by these names
 TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one builder and one line
     "floor": build_floor,
     "wall": build_wall,
-    "berry": build_berry,
+    "bone": build_bone,
 }
 
 
