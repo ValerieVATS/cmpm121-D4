@@ -149,7 +149,7 @@ func _setup_hud() -> void:
 func _update_hud() -> void:
 	score_label.text = "Bones: %d" % session.score
 	level_label.text = (
-		"Level: %d/%d Press N to next" % [current_level + 1, maxi(1, level_paths.size())]
+		"Level: %d/%d Press n to next" % [current_level + 1, maxi(1, level_paths.size())]
 	)
 	if session.over:
 		message_label.text = "Game over! Score: %d  -  R or Space to restart" % session.score
