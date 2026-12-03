@@ -38,6 +38,60 @@ func test_scene_shows_score_crash_and_restart_after_input() -> void:
 	await Engine.get_main_loop().process_frame
 
 
+func test_turn_sound_follows_actual_turns_not_ignored_keys() -> void:
+	var game := _new_game()
+	game.session.food = Vector2i(1, 1)
+	game._unhandled_input(_key(KEY_RIGHT))
+	game._process(0.11)
+	assert_true(not game.turn_player.playing)
+	game._unhandled_input(_key(KEY_UP))
+	assert_true(not game.turn_player.playing)
+	game._process(0.11)
+	assert_eq(game.session.dragon.heading, Vector2i.UP)
+	assert_true(game.turn_player.playing)
+	game.turn_player.stop()
+	game._unhandled_input(_key(KEY_UP))
+	game._unhandled_input(_key(KEY_DOWN))
+	game._process(0.11)
+	assert_true(not game.turn_player.playing)
+	game.queue_free()
+	await Engine.get_main_loop().process_frame
+
+
+func test_turn_into_wall_plays_only_crash_sound_once() -> void:
+	var game := _new_game()
+	game.session.food = Vector2i(1, 1)
+	game.session.board.tiles[Vector2i(10, 9)] = "wall"
+	game._unhandled_input(_key(KEY_UP))
+	game._process(0.11)
+	assert_true(game.session.over)
+	assert_true(game.crash_player.playing)
+	assert_true(not game.turn_player.playing)
+	game.crash_player.stop()
+	game._unhandled_input(_key(KEY_LEFT))
+	game._process(0.11)
+	assert_true(not game.crash_player.playing)
+	assert_true(not game.turn_player.playing)
+	game.queue_free()
+	await Engine.get_main_loop().process_frame
+
+
+func test_turn_sound_stays_connected_after_restart_and_level_change() -> void:
+	var game := _new_game()
+	game.session.over = true
+	game._unhandled_input(_key(KEY_SPACE))
+	game._unhandled_input(_key(KEY_UP))
+	game._process(0.11)
+	assert_true(game.turn_player.playing)
+	game.turn_player.stop()
+	game._unhandled_input(_key(KEY_N))
+	game._unhandled_input(_key(KEY_UP))
+	game._process(0.11)
+	assert_true(game.turn_player.playing)
+	game.queue_free()
+	await Engine.get_main_loop().process_frame
+
+
 func test_n_cycles_all_three_levels_and_resets_to_waiting() -> void:
 	var game := _new_game()
 	assert_eq(game.level_paths.size(), 3)

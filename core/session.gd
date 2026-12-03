@@ -7,6 +7,7 @@ extends RefCounted
 signal ate(score: int)
 signal crashed(score: int)
 signal started_game
+signal turned
 
 var board: Board
 var dragon: Dragon
@@ -44,7 +45,10 @@ func tick() -> void:
 		over = true
 		crashed.emit(score)
 		return
+	var previous_heading := dragon.heading
 	dragon.tick(eating)
+	if dragon.heading != previous_heading:
+		turned.emit()
 	if eating:
 		score += 1
 		_spawn_food()

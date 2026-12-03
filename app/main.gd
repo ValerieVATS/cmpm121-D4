@@ -26,6 +26,7 @@ var message_label := Label.new()
 var eat_player := AudioStreamPlayer.new()
 var crash_player := AudioStreamPlayer.new()
 var start_player := AudioStreamPlayer.new()
+var turn_player := AudioStreamPlayer.new()
 var _clock := 0.0
 
 
@@ -46,10 +47,12 @@ func _setup_audio() -> void:
 	add_child(eat_player)
 	add_child(crash_player)
 	add_child(start_player)
+	add_child(turn_player)
 
 	eat_player.stream = load("res://sfx/eat.wav")
 	crash_player.stream = load("res://sfx/crash.wav")
 	start_player.stream = load("res://sfx/start.wav")
+	turn_player.stream = load("res://sfx/turn.wav")
 
 
 func _ready() -> void:
@@ -130,6 +133,7 @@ func _connect_session() -> void:
 	session.started_game.connect(_on_started_game)
 	session.ate.connect(_on_ate)
 	session.crashed.connect(_on_crashed)
+	session.turned.connect(_on_turned)
 
 
 func _setup_hud() -> void:
@@ -161,6 +165,10 @@ func _update_hud() -> void:
 
 func _on_started_game() -> void:
 	start_player.play()
+
+
+func _on_turned() -> void:
+	turn_player.play()
 
 
 func _on_ate(_score: int) -> void:

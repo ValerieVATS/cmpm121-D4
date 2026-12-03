@@ -77,6 +77,9 @@ def write_wav(filename: str, samples: list[float]) -> None:
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Turning: a quick, light upward chirp, shorter than a movement tick.
+    write_wav("turn.wav", make_tone(480, 720, 0.07, volume=0.22))
+
     # Fetching a bone: two bright ascending notes.
     write_wav(
         "eat.wav",
