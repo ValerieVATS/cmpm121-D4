@@ -3,7 +3,7 @@
 extends Node3D
 
 const GRID := Vector2i(20, 20)
-const TICK_SECONDS := 0.1
+const TICK_SECONDS := 0.13
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
